@@ -16,10 +16,10 @@ Game sessions are stored in memory on the server, so a server restart clears the
 
 ## MCP tools
 
-`create_game`, `get_game_state`, `get_board_reference`, `roll_dice`, `buy_property`, `decline_property`, `bid_auction`, `pass_auction`, `end_turn`, `pay_jail_fine`, `use_jail_card`, `mortgage_property`, `unmortgage_property`, `build_house_or_hotel`, `sell_building`, and `send_banter`.
+`create_game`, `get_game_link`, `get_game_state`, `get_board_reference`, `roll_dice`, `buy_property`, `decline_property`, `bid_auction`, `pass_auction`, `end_turn`, `pay_jail_fine`, `use_jail_card`, `mortgage_property`, `unmortgage_property`, `build_house_or_hotel`, `sell_building`, `propose_trade`, `respond_to_trade`, `cancel_trade`, `pay_debt`, `declare_bankruptcy`, and `send_banter`. Auction bids and passes take the acting player ID; debt and trade tools also identify the acting player.
 
 ## Rules covered and remaining work
 
 The current engine includes the 40-space US board, $1,500 starting cash, standard deed prices and rents, color groups, railroad and utility rents, taxes, Chance and Community Chest movement/effects, GO, jail, doubles, auctions, mortgages and interest, and evenly built houses/hotels with the standard 32-house and 12-hotel Bank supply. Free Parking has no jackpot and landing on GO pays nothing extra; passing GO pays $200.
 
-This is a playable rules-focused prototype, not yet a complete implementation of every rule in the original rulebook. Property trades, debt liquidation and bankruptcy settlement, property trades, debt liquidation and bankruptcy settlement, returning Get Out of Jail Free cards to their correct decks, and some card-deck edge cases still need implementation. The physical rulebook for the edition you want to emulate should be the final authority.
+The game supports player trades, debt decisions, bankruptcy settlements and deed auctions, and held Get Out of Jail Free cards return to their original decks. The browser controls the first seat and waits for other seats except when the first seat has an auction, debt, or trade decision. Player IDs identify decisions but are not authentication. The implementation auctions scarce houses and hotels when more eligible players are identified than pieces remain; it does not collect simultaneous building requests, so that shortage procedure is an approximation of the physical rulebook. The physical rulebook for the edition you want to emulate remains the final authority.
