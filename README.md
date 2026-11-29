@@ -1,6 +1,6 @@
 # Monopoly Table
 
-A shared-state Monopoly table with a React board and MCP Streamable HTTP server. The browser and MCP client address the same active game. You can play from either surface, and the board polls for moves made through MCP. Table talk is stored separately from actions, so banter never changes the game state.
+A shared-state Monopoly table with a React board and MCP Streamable HTTP server. The front-end and MCP server are hosted together on Railway. Each game has a UUID; the browser uses `/?gameId=<UUID>` to open that exact session, and MCP tools take the same `gameId` returned by `create_game`. The board polls for moves made through MCP. Table talk is stored separately from actions, so banter never changes the game state.
 
 ## Run it
 
@@ -10,9 +10,9 @@ npm run server      # API + MCP at http://localhost:3001
 npm run dev         # React board at http://localhost:5173
 ```
 
-For a single-origin deployment, run `npm run build` and then `npm start`. The server serves the built board and MCP at `/mcp`. Expose that endpoint over public HTTPS and add its URL as a Streamable HTTP MCP server in ChatGPT's connector/developer settings. [mcp-config.example.json](./mcp-config.example.json) shows the URL shape.
+For a single-origin deployment, run `npm run build` and then `npm start`. The server serves the built board at `/` and MCP at `/mcp`. The current deployment is [monopoly-table-production.up.railway.app](https://monopoly-table-production.up.railway.app); its MCP URL is `https://monopoly-table-production.up.railway.app/mcp`.
 
-This prototype keeps one active game in memory and has no authentication. It is intended for a trusted, single table; add authentication, persistence, per-game IDs, and turn authorization before making it public.
+Game sessions are stored in memory on the server, so a server restart clears them. The service has no authentication; anyone with a game UUID can read and change that session. Add persistent storage, authentication, and turn authorization before using it for untrusted or long-running games.
 
 ## MCP tools
 

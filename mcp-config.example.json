@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "monopoly-table": {
-      "url": "https://YOUR_PUBLIC_HOST/mcp"
+      "url": "https://monopoly-table-production.up.railway.app/mcp"
     }
   }
 }
