@@ -1,0 +1,3 @@
+export const tokenEmoji:Record<string,string>={Racecar:'🏎️','Top Hat':'🎩','Scottie Dog':'🐕',Battleship:'🚢',Thimble:'🧵',Boot:'👢',Cat:'🐈',Wheelbarrow:'🛒'};
+export function piece(token:string){const t=token.toLowerCase().replace(/[^a-z]/g,'');const match:Record<string,string>={racecar:'🏎️',car:'🏎️',racingcar:'🏎️',tophat:'🎩',hat:'🎩',scottiedog:'🐕',scottie:'🐕',dog:'🐕',battleship:'🚢',ship:'🚢',boat:'🚢',thimble:'🧵',boot:'👢',shoe:'👢',cat:'🐈',wheelbarrow:'🛒',duck:'🦆',rubberducky:'🦆',penguin:'🐧',trex:'🦖',dinosaur:'🦖',iron:'♟️'};return match[t]||'♟️'}
+export const colors:Record<string,string>={brown:'#9c6849',lightblue:'#8fd4eb',pink:'#d779a7',orange:'#f39b43',red:'#e65a56',yellow:'#f6d64a',green:'#4fb87a',blue:'#5d86d6'};

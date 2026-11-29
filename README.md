@@ -1,6 +1,6 @@
 # Monopoly Table
 
-A shared-state Monopoly table with a React board and MCP Streamable HTTP server. The front-end and MCP server are hosted together on Railway. Each game has a UUID; the browser uses `/?gameId=<UUID>` to open that exact session, and MCP tools take the same `gameId` returned by `create_game`. The board polls for moves made through MCP. Table talk is stored separately from actions, so banter never changes the game state.
+A shared-state Monopoly table with a React board and MCP Streamable HTTP server. The front-end and MCP server are hosted together on Railway. Each game has a UUID; the browser uses `/?gameId=<UUID>` to open that exact session, and MCP tools take the same `gameId` returned by `create_game`. The board polls for moves made through MCP. Table conversation takes place in the ChatGPT thread.
 
 ## Run it
 
@@ -16,7 +16,9 @@ Game sessions are stored in memory on the server, so a server restart clears the
 
 ## MCP tools
 
-`create_game`, `get_game_link`, `get_game_state`, `get_board_reference`, `roll_dice`, `buy_property`, `decline_property`, `bid_auction`, `pass_auction`, `end_turn`, `pay_jail_fine`, `use_jail_card`, `mortgage_property`, `unmortgage_property`, `build_house_or_hotel`, `sell_building`, `propose_trade`, `respond_to_trade`, `cancel_trade`, `pay_debt`, `declare_bankruptcy`, and `send_banter`. Auction bids and passes take the acting player ID; debt and trade tools also identify the acting player.
+`create_game`, `get_game_link`, `get_game_state`, `get_board_reference`, `roll_dice`, `buy_property`, `decline_property`, `bid_auction`, `pass_auction`, `end_turn`, `pay_jail_fine`, `use_jail_card`, `mortgage_property`, `unmortgage_property`, `build_house_or_hotel`, `sell_building`, `propose_trade`, `respond_to_trade`, `cancel_trade`, `pay_debt`, `declare_bankruptcy`. Auction bids and passes take the acting player ID; debt and trade tools also identify the acting player.
+
+The `get_game_state` tool also advertises an MCP Apps summary with a user-triggered “Take your turn, Chat” button. Refresh the custom app in ChatGPT after updating its tools; actual rendering and message behavior depend on host support.
 
 ## Rules covered and remaining work
 

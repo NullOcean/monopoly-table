@@ -1,5 +1,7 @@
 import express from 'express';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import cors from 'cors';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -73,7 +75,12 @@ function makeMcp() {
     games.set(game.id, game);
     return publicState(game);
   }));
-  server.tool('get_game_state', 'Read the board, turn, money, deeds, phase, legal action context, winner, and recent log for the gameId returned by create_game.', gameId, async ({ gameId }) => gameResult(gameId, game => publicState(game)));
+  const widgetUri = 'ui://monopoly/table.html';
+  registerAppResource(server, 'monopoly-table-summary', widgetUri, {}, async () => ({ contents: [{ uri: widgetUri, mimeType: RESOURCE_MIME_TYPE, text: readFileSync(path.resolve('dist/chat-widget.html'), 'utf8') }] }));
+  registerAppTool(server, 'get_game_state', { title: 'Game table summary', description: 'Read the current board, turn, cash, deeds, phase, pending decisions, winner and log for the given gameId. Displays an interactive game summary when supported.', inputSchema: gameId, _meta: { ui: { resourceUri: widgetUri } } }, async ({ gameId }) => {
+    const r = run(gameId, game => publicState(game));
+    return { content: [{ type: 'text' as const, text: JSON.stringify(r) }], structuredContent: r, isError: !r.ok };
+  });
   server.tool('roll_dice', 'Roll two fair six-sided dice for the current player and resolve movement and landing effects.', gameId, async ({ gameId }) => gameResult(gameId, game => roll(game)));
   server.tool('buy_property', 'Buy the unowned property where the current player landed.', gameId, async ({ gameId }) => gameResult(gameId, game => act(game, 'buy')));
   server.tool('decline_property', 'Decline to buy the landed property and begin its mandatory bank auction.', gameId, async ({ gameId }) => gameResult(gameId, game => act(game, 'decline')));
@@ -86,7 +93,6 @@ function makeMcp() {
   server.tool('unmortgage_property', 'Unmortgage an owned deed by paying its mortgage value plus 10% interest.', { ...gameId, playerId: z.string().optional(), spaceId: z.number().int().min(0).max(39) }, async ({ gameId, playerId, spaceId }) => gameResult(gameId, game => act(game, 'unmortgage', { playerId, spaceId })));
   server.tool('build_house_or_hotel', 'Build evenly across a complete color group.', { ...gameId, playerId: z.string().optional(), spaceId: z.number().int().min(0).max(39) }, async ({ gameId, playerId, spaceId }) => gameResult(gameId, game => act(game, 'build', { playerId, spaceId })));
   server.tool('sell_building', 'Sell houses or hotels to the Bank while obeying even-building rules.', { ...gameId, playerId: z.string().optional(), spaceId: z.number().int().min(0).max(39) }, async ({ gameId, playerId, spaceId }) => gameResult(gameId, game => act(game, 'sell_building', { playerId, spaceId })));
-  server.tool('send_banter', 'Post table talk without changing rules, money, or ownership.', { ...gameId, message: z.string().min(1).max(500) }, async ({ gameId, message }) => gameResult(gameId, game => act(game, 'chat', { message })));
   const who = { ...gameId, playerId: z.string().describe('Player ID making this decision.') };
   server.tool('pay_debt', 'Pay the pending debt after raising sufficient cash.', who, async ({ gameId, playerId }) => gameResult(gameId, game => act(game, 'pay_debt', { playerId })));
   server.tool('declare_bankruptcy', 'Declare bankruptcy when unable to pay the pending debt.', who, async ({ gameId, playerId }) => gameResult(gameId, game => act(game, 'bankrupt', { playerId })));
