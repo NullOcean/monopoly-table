@@ -63,6 +63,11 @@ function makeMcp() {
   const gameResult = (gameId: string, fn: (game: Game) => unknown) => result(() => fn(findGame(gameId)));
   const gameId = { gameId: z.string().uuid().describe('UUID returned by create_game; identifies the shared table in the browser URL.') };
 
+  server.tool('get_game_link', 'Get the browser link for an existing game. Share the returned URL so players can open the same table.', gameId, async ({ gameId }) => result(() => {
+    const game = findGame(gameId);
+    return { gameId: game.id, url: `https://monopoly-table-production.up.railway.app/?gameId=${encodeURIComponent(game.id)}` };
+  }));
+
   server.tool('create_game', 'Start a new classic Monopoly table and return its UUID. Open the front-end at /?gameId=<UUID> to watch and control this exact game. 2–8 players; each starts with $1,500.', { players: z.array(z.object({ name: z.string(), token: z.string().optional() })).min(2).max(8).optional() }, async ({ players }) => result(() => {
     const game = createGame(players?.map(player => player.name), players?.map(player => player.token || 'Racecar'));
     games.set(game.id, game);
